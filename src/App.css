@@ -1,0 +1,585 @@
+/* =========================================
+   1. VARIABLES & RESET
+   ========================================= */
+:root {
+  --primary-color: #00a884;       /* WhatsApp Teal */
+  --primary-dark: #008f6f;
+  --bg-color: #e0e5ec;            /* Light Gray Background */
+  --chat-bg: #efe7dd;             /* WhatsApp-ish Chat Background */
+  --my-msg-bg: #d9fdd3;           /* Light Green Bubble */
+  --other-msg-bg: #ffffff;        /* White Bubble */
+  --system-bg: #e1f5fe;
+  --text-primary: #111b21;
+  --text-secondary: #667781;
+  --danger: #ef5350;
+  --warning: #ffd700;
+  --success: #28a745;
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+  --radius-lg: 16px;
+  --radius-md: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body, html {
+  height: 100%;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================
+   2. MAIN CONTAINER
+   ========================================= */
+.chat-container {
+  width: 100%;
+  max-width: 450px; /* Mobile-first but constrained width */
+  height: 90vh;     /* Take up most vertical space */
+  max-height: 800px;
+  background-color: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.5);
+}
+
+/* =========================================
+   3. HEADER
+   ========================================= */
+.chat-header {
+  padding: 15px 20px;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  z-index: 10;
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* Status Indicators */
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(0,0,0,0.1);
+  padding: 4px 8px;
+  border-radius: 20px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: background-color 0.3s ease;
+}
+
+.status-dot.connecting { background-color: var(--warning); animation: pulse 1s infinite; }
+.status-dot.joined { background-color: var(--success); box-shadow: 0 0 5px var(--success); }
+.status-dot.disconnected { background-color: var(--danger); }
+.status-dot.left { background-color: #999; }
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.4; }
+  100% { opacity: 1; }
+}
+
+.test-btn {
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: transparent;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+/* =========================================
+   4. MESSAGE LIST AREA
+   ========================================= */
+.message-list {
+  flex: 1;
+  padding: 20px;
+  background-color: var(--chat-bg);
+  /* Optional: Add a subtle pattern if desired, otherwise solid color is clean */
+  background-image: radial-gradient(#d4d2cf 1px, transparent 1px);
+  background-size: 20px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Custom Scrollbar for Message List */
+.message-list::-webkit-scrollbar {
+  width: 6px;
+}
+.message-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.message-list::-webkit-scrollbar-thumb {
+  background-color: rgba(0,0,0,0.1);
+  border-radius: 3px;
+}
+
+/* Message Bubbles */
+.message-bubble {
+  max-width: 75%;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  position: relative;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+  box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+}
+
+/* My Messages (Right) */
+.message-bubble.me {
+  align-self: flex-end;
+  background-color: var(--my-msg-bg);
+  color: var(--text-primary);
+  border-top-right-radius: 0;
+}
+
+/* System/Other Messages (Left/Center) */
+.message-bubble.system {
+  align-self: center;
+  background-color: var(--system-bg);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  box-shadow: none;
+  margin: 10px 0;
+}
+
+.message-bubble.other {
+  align-self: flex-start;
+  background-color: var(--other-msg-bg);
+  color: var(--text-primary);
+  border-top-left-radius: 0;
+}
+
+.msg-time {
+  display: block;
+  font-size: 0.7rem;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  text-align: right;
+  opacity: 0.8;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+  font-size: 0.8rem;
+  color: var(--primary-color);
+  margin-left: 10px;
+  margin-bottom: 5px;
+  font-style: italic;
+  animation: typingPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes typingPulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+/* =========================================
+   5. ATTACHMENTS & UPLOADS
+   ========================================= */
+.message-bubble.has-attachment {
+  padding: 4px; /* Tighter padding for images */
+}
+
+.msg-image {
+  max-width: 100%;
+  max-height: 250px;
+  border-radius: 6px;
+  display: block;
+  object-fit: cover;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.file-card {
+  display: flex;
+  align-items: center;
+  background: rgba(0,0,0,0.03);
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  min-width: 200px;
+}
+
+.file-icon {
+  font-size: 1.8rem;
+  margin-right: 12px;
+}
+
+.file-link {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+  display: block;
+}
+
+.file-link:hover {
+  text-decoration: underline;
+}
+
+/* Progress Bar */
+.upload-progress-container {
+  background: white;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px auto;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  width: 85%;
+  z-index: 5;
+}
+
+.upload-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background-color: #eee;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background-color: var(--primary-color);
+  transition: width 0.2s linear;
+}
+
+/* =========================================
+   6. INPUT AREA
+   ========================================= */
+.chat-input-area {
+  padding: 10px 15px;
+  background-color: #f0f2f5;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end; /* Aligns input and button at bottom */
+  min-height: 60px;
+}
+
+.attach-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  padding: 10px;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attach-btn:hover:not(:disabled) {
+  background-color: rgba(0,0,0,0.05);
+  color: var(--text-primary);
+}
+
+.chat-input-area input[type="text"] {
+  flex: 1;
+  padding: 12px 15px;
+  border: none;
+  border-radius: 24px;
+  outline: none;
+  background: white;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  max-height: 100px;
+}
+
+.send-btn {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 50%; /* Circle button */
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem; /* If text, or use icon */
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.1s;
+}
+
+.send-btn:active {
+  transform: scale(0.95);
+}
+
+.send-btn:disabled {
+  background-color: #ccc;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* =========================================
+   7. PREVIEW MODAL (Whatsapp Style)
+   ========================================= */
+.preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(5px); /* Modern blur effect */
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.preview-modal {
+  background-color: #111b21; /* Dark Theme */
+  width: 100%;
+  max-width: 500px;
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  position: relative;
+}
+
+.preview-header {
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #e9edef;
+  background: rgba(0,0,0,0.2);
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 10;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: #aebac1;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.preview-content {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111b21;
+  overflow: hidden;
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.preview-file {
+  color: #e9edef;
+  text-align: center;
+}
+
+.preview-footer {
+  padding: 15px;
+  background: #202c33;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.caption-input {
+  flex: 1;
+  padding: 12px 20px;
+  border-radius: 24px;
+  border: none;
+  background: #2a3942;
+  color: white;
+  outline: none;
+  font-size: 1rem;
+}
+
+.caption-input::placeholder {
+  color: #8696a0;
+}
+
+.send-fab {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: background-color 0.2s;
+}
+
+.send-fab:hover {
+  background-color: var(--primary-dark);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* =========================================
+   8. UTILITIES
+   ========================================= */
+.system-notice, .system-error {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  padding: 10px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 4px;
+  margin: 5px auto;
+  max-width: 90%;
+}
+.system-error { color: var(--danger); font-weight: 600; }
+
+
+/* ... Keep your existing Variables and Container styles ... */
+
+/* =========================================
+   IN-CHAT IMAGE PREVIEW STYLES
+   ========================================= */
+
+.image-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.msg-image {
+  max-width: 100%;
+  max-height: 250px;
+  display: block;
+  object-fit: cover;
+  /* If pending, slightly dim the image */
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+
+/* Darken image while uploading */
+.message-bubble.me .has-attachment .image-wrapper .msg-image {
+  /* You can add specific logic here if needed, 
+     but the overlay below handles the visual dimming */
+}
+
+/* Loading Overlay (Spinner centered on image) */
+.image-loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4); /* Black tint */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* In-Bubble Progress Bar */
+.bubble-progress-bar {
+  width: 100%;
+  height: 4px;
+  background-color: rgba(0,0,0,0.1);
+  border-radius: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.bubble-progress-fill {
+  height: 100%;
+  background-color: var(--primary-color);
+  transition: width 0.2s linear;
+}
+
+/* Message Meta (Time + Ticks) */
+.msg-meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.msg-time {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.msg-status {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+/* ... Keep Input Area and other styles ... */
